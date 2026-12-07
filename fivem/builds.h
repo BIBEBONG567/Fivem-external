@@ -1,0 +1,90 @@
+﻿// GTA5 build → RVA / struct offset tablosu.
+// Build numarasını bilmeye gerek yok: Resolve() her satırı sırayla deneyip
+// okunabilir pointer zinciri vereni seçiyor.
+#pragma once
+#include <cstdint>
+
+namespace game {
+
+struct BuildOffsets {
+    int      build;
+    // modül tabanına göre RVA
+    uint64_t world;
+    uint64_t replayInterface;
+    uint64_t viewPort;
+    uint64_t camera;
+    uint64_t isPlayerAiming;
+    uint64_t playerAimingAt;
+    uint64_t blipList;
+    uint64_t handleBullet;      // mermi bitiş noktasını yükleyen kod
+    // CPed struct offsetleri
+    uint32_t entityType;
+    uint32_t armor;
+    uint32_t boneManager;
+    uint32_t playerInfo;
+    uint32_t playerNetId;
+    uint32_t weaponManager;
+    uint32_t fragInstNmGta;
+    uint32_t configFlags;
+    uint32_t maxHealth;
+    uint32_t visibleFlag;
+};
+
+// Sabit olanlar (tüm build'lerde aynı)
+constexpr uint32_t OFF_NAVIGATION = 0x30;   // CPed → CNavigation
+constexpr uint32_t OFF_COORDS     = 0x90;   // CPed → float[3] dünya konumu
+constexpr uint32_t OFF_ENT_FWD    = 0x70;   // CEntity matrisi: 0x60 right, 0x70 fwd, 0x80 up, 0x90 pos
+constexpr uint32_t OFF_HEALTH     = 0x280;  // CPed → float can
+constexpr uint32_t OFF_PED_IFACE  = 0x18;   // CReplayInterface → CPedInterface
+constexpr uint32_t OFF_PED_LIST   = 0x100;  // CPedInterface → CPedList
+constexpr uint32_t OFF_PED_MAX    = 0x110;  // CPedInterface → kapasite
+constexpr uint32_t OFF_PED_STRIDE = 0x10;   // CPedList içinde her kayıt
+constexpr uint32_t OFF_WORLD_LOCAL= 0x08;   // CWorld → local CPed
+constexpr uint32_t OFF_VIEW_MTX   = 0x24C;  // viewport → view-projection 4x4 (eski build'ler)
+constexpr uint32_t OFF_CAM_MATRIX = 0x30;   // gameplay kamera → right/fwd/up/pos
+constexpr uint32_t OFF_CAM_FOV    = 0x90;   // gameplay kamera → dikey FOV
+// CPedWeaponManager alt zinciri. Build tablosunda yok çünkü 2060→3570 arası
+// değişmiyor. Yanlış çözülürse hash bilinen listeyle eşleşmez ve isim
+// gösterilmez — çöp yazmak yerine sessiz kalır.
+constexpr uint32_t OFF_WM_INFO    = 0x20;   // CPedWeaponManager → CWeaponInfo*
+constexpr uint32_t OFF_WINFO_HASH = 0x10;   // CWeaponInfo → uint32 silah hash'i
+
+constexpr BuildOffsets kBuilds[] = {
+    // build, world,      replay,     viewport,   camera,     aiming,     aimingAt,   blips,     handleBullet, entT,   armor,  bone,  pInfo,  netId, weapon, fragNM, cfgFlags, maxHP, visible
+    { 3570, 0x25EC580, 0x1FB0418, 0x2058BA0, 0x2059A48, 0x2D3839C, 0x200FA10, 0x2061870, 0x102D550, 0x1098, 0x150C, 0x430, 0x10A8, 0xE8, 0x10B8, 0x1430, 0x1444, 0x284, 0x145C },
+    { 3407, 0x25D7108, 0x1F9A9D8, 0x20431C0, 0x20440C8, 0x2D3839C, 0x200FA10, 0x20440C8, 0x102FF8C, 0x1098, 0x150C, 0x430, 0x10A8, 0xE8, 0x10B8, 0x1430, 0x1444, 0x284, 0x145C },
+    { 3323, 0x25C15B0, 0x1F85458, 0x202DC50, 0x202EB48, 0x2D3839C, 0x200FA10, 0x20333E0, 0x1026CB0, 0x1098, 0x150C, 0x430, 0x10A8, 0xE8, 0x10B8, 0x1430, 0x1444, 0x284, 0x145C },
+    { 3258, 0x25B14B0, 0x1FBD4F0, 0x201DBA0, 0x201ED50, 0x2D3839C, 0x202C8D0, 0x2023400, 0x101A660, 0x1098, 0x150C, 0x430, 0x10A8, 0xE8, 0x10B8, 0x1430, 0x1444, 0x284, 0x145C },
+    { 3095, 0x2593320, 0x1F58B58, 0x20019E0, 0x2002888, 0x2D3839C, 0x200FA10, 0x2002FA0, 0x100F5A4, 0x1098, 0x150C, 0x430, 0x10A8, 0xE8, 0x10B8, 0x1430, 0x1444, 0x284, 0x145C },
+    { 2944, 0x257BEA0, 0x1F42068, 0x1FEAAC0, 0x1FEB968, 0x2CE2A94, 0x1FF8AF0, 0x1FF3130, 0x1003F80, 0x1098, 0x150C, 0x430, 0x10A8, 0xE8, 0x10B8, 0x1430, 0x1444, 0x284, 0x145C },
+    { 2802, 0x254D448, 0x1F5B820, 0x1FBC100, 0x1FBCFA8, 0x2CA3594, 0x1FCA160, 0x1FBD6E0, 0xFF716C, 0x1098, 0x1530, 0x410, 0x10A8, 0x88, 0x10B8, 0x1430, 0x1444, 0x284, 0x145C },
+    { 2699, 0x26684D8, 0x20304C8, 0x20D8C90, 0x20D9B38, 0x2DA1950, 0x20E6CC0, 0x20E1420, 0xFF9D90, 0x10B8, 0x1530, 0x430, 0x10C8, 0x88, 0x10D8, 0x1450, 0x1464, 0x2A0, 0x147C },
+    { 2612, 0x2567DB0, 0x1F77EF0, 0x1FD8570, 0x1FD9418, 0x2C33DB0, 0x1FE6960, 0x1FDDD20, 0xFF340C, 0x10B8, 0x1530, 0x430, 0x10C8, 0x88, 0x10D8, 0x1450, 0x1464, 0x2A0, 0x147C },
+    { 2545, 0x25667E8, 0x1F2E7A8, 0x1FD6F70, 0x1FD7E18, 0x2C32630, 0x1FE5360, 0x1F4F940, 0xFF1B40, 0x10B8, 0x1530, 0x430, 0x10A8, 0x88, 0x10D8, 0x1450, 0x1464, 0x2A0, 0x147C },
+    { 2372, 0x252DCD8, 0x1F05208, 0x1F9E9F0, 0x1F9F898, 0x2BF7CF0, 0x1FACDE0, 0x1F9FFA0, 0xFE7EF8, 0x10B8, 0x14E0, 0x430, 0x10C8, 0x88, 0x10D8, 0x1400, 0x1414, 0x2A0, 0x142C },
+    { 2189, 0x24E6D90, 0x1EE18A8, 0x1F888C0, 0x1F89768, 0x2BC0FCC, 0x1F7CBD0, 0x1F6EF80, 0xFE2154, 0x10B8, 0x14E0, 0x430, 0x10C8, 0x78, 0x10D8, 0x1400, 0x1414, 0x2A0, 0x142C },
+    { 2060, 0x24C8858, 0x1EC3828, 0x1F6A7E0, 0x1F6B940, 0x2B958CC, 0x1F5EB20, 0x1F4F940, 0xFCE6EC, 0x10B8, 0x14E0, 0x430, 0x10A8, 0x78, 0x10D8, 0x1400, 0x1414, 0x2A0, 0x142C },
+};
+constexpr int kBuildCount = (int)(sizeof(kBuilds) / sizeof(kBuilds[0]));
+
+// GTA5 iskelet maskeleri
+enum BoneMask : unsigned {
+    SKEL_Head      = 0x796E,
+    SKEL_Neck      = 0x9995,
+    SKEL_Spine3    = 0x60F2,
+    SKEL_Pelvis    = 0x2E28,
+    SKEL_L_UpperArm= 0xB1C5,
+    SKEL_R_UpperArm= 0x9D4D,
+    SKEL_L_Forearm = 0xEEEB,
+    SKEL_R_Forearm = 0x6E5C,
+    SKEL_L_Hand    = 0x49D9,
+    SKEL_R_Hand    = 0x6F06,
+    SKEL_L_Thigh   = 0xE39F,
+    SKEL_R_Thigh   = 0xCA72,
+    SKEL_L_Calf    = 0xF9BB,
+    SKEL_R_Calf    = 0x9000,
+    SKEL_L_Foot    = 0x3779,
+    SKEL_R_Foot    = 0xCC4D,
+};
+
+} // namespace game
